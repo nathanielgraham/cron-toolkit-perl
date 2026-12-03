@@ -10,7 +10,11 @@ use feature 'say';
 # ----------------------------------------------------------------------
 # Configuration
 # ----------------------------------------------------------------------
-srand( time ^ $$ );
+# Pin the seed so regenerating always produces the same tz/offset assignments.
+# Non-deterministic srand(time ^ $$) was the root cause of issue #6: the
+# committed golden data could not be reproduced by the generator, and expected
+# epochs drifted from what the library actually returns for a given offset.
+srand(42);
 
 my @common_tzs = qw(
   America/New_York
@@ -21,7 +25,9 @@ my @common_tzs = qw(
   Europe/Paris
 );
 
-my @common_offsets = qw(-300 0 60 540 -480 120);
+# Include offsets that appeared in historical golden data (e.g. 660 = UTC+11)
+# so coverage is not silently reduced.
+my @common_offsets = qw(-300 0 60 120 540 -480 660);
 
 my $BASE = Time::Moment->new( year => 2025, month => 10, day => 23 );
 
